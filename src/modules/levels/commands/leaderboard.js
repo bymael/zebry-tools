@@ -3,46 +3,34 @@ import db from '../../../database/db.js';
 import { config } from '../../../config.js';
 
 export default {
-  name: 'leaderboard',
-  description: 'Affiche un classement',
+  name: 'leaderboard_invite',
+  description: 'Classements des invitations',
   data: new SlashCommandBuilder()
-    .setName('leaderboard')
-    .setDescription('Affiche un classement')
-    .addStringOption(o => o.setName('type').setDescription('Type')
+    .setName('leaderboard_invite')
+    .setDescription('Classements des invitations')
+    .addStringOption(o => o.setName('type').setDescription('Type de classement')
       .addChoices(
-        { name: 'Level', value: 'level' },
-        { name: 'Invites', value: 'invite' },
-        { name: 'Réputation', value: 'rep' },
-        { name: 'Événements', value: 'event' },
+        { name: 'Invitations', value: 'invite' },
+        { name: 'Événements', value: 'event' }
       )),
 
   async execute(ctx, args = []) {
     const isSlash = ctx.isChatInputCommand?.();
-    const type = isSlash ? (ctx.options.getString('type') || 'level') : (args[0] || 'level');
+    const type = isSlash ? (ctx.options.getString('type') || 'invite') : (args[0] || 'invite');
     const guildId = ctx.guild.id;
-    let rows;
 
-    if (type === 'level') {
-      rows = db.prepare('SELECT * FROM users WHERE guild_id = ? ORDER BY level DESC, xp DESC LIMIT 10').all(guildId);
-    } else if (type === 'rep') {
-      rows = db.prepare('SELECT * FROM users WHERE guild_id = ? ORDER BY reputation DESC LIMIT 10').all(guildId);
-    } else if (type === 'invite') {
-      rows = db.prepare('SELECT * FROM invites WHERE guild_id = ? ORDER BY (normal + bonus) DESC LIMIT 10').all(guildId);
+    let rows;
+    if (type === 'invite') {
+      rows = db.prepare('SELECT user_id, (normal + bonus) as total FROM invites WHERE guild_id = ? ORDER BY total DESC LIMIT 10').all(guildId);
     } else {
-      rows = db.prepare('SELECT * FROM invites WHERE guild_id = ? ORDER BY event DESC LIMIT 10').all(guildId);
+      rows = db.prepare('SELECT user_id, event as total FROM invites WHERE guild_id = ? ORDER BY total DESC LIMIT 10').all(guildId);
     }
 
-    const lines = rows.map((r, i) => {
-      const val = type === 'level' ? `Niv. ${r.level} (${r.xp} XP)`
-        : type === 'rep' ? `${r.reputation} pts`
-        : type === 'invite' ? `${(r.normal ?? 0) + (r.bonus ?? 0)} invites`
-        : `${r.event} events`;
-      return `**${i + 1}.** <@${r.user_id}> — ${val}`;
-    });
-
+    const lines = rows.map((r, i) => `**${i + 1}.** <@${r.user_id}> — ${r.total} ${type === 'invite' ? 'invites' : 'events'}`);
+    
     const embed = new EmbedBuilder()
       .setColor(config.colors.primary)
-      .setTitle(`🏆 Classement — ${type}`)
+      .setTitle(`🏆 Classement — ${type === 'invite' ? 'Invitations' : 'Événements'}`)
       .setDescription(lines.join('\n') || 'Aucune donnée.');
 
     isSlash ? ctx.reply({ embeds: [embed] }) : ctx.reply({ embeds: [embed] });
