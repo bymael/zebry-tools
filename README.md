@@ -1,1084 +1,639 @@
-\# 🦓 Zebry-Tools
-
-
-
-Bot Discord complet de gestion de serveur : XP, invitations, statistiques, rôles automatiques, profils personnalisés, starboard, sondages, et bien plus.
-
-
-
-Plus de \*\*130 commandes\*\* réparties dans \*\*6 modules\*\*, avec \*\*8 tâches cron\*\* automatiques.
-
-
-
-\---
-
-
-
-\## 📋 Sommaire
-
-
-
-\- \[Fonctionnalités](#-fonctionnalités)
-
-\- \[Prérequis](#-prérequis)
-
-\- \[Installation rapide](#-installation-rapide)
-
-\- \[Configuration](#-configuration)
-
-\- \[Structure du projet](#-structure-du-projet)
-
-\- \[Commandes disponibles](#-commandes-disponibles)
-
-\- \[Déploiement en production](#-déploiement-en-production)
-
-\- \[Sauvegarde](#-sauvegarde)
-
-\- \[Dépannage](#-dépannage)
-
-\- \[Licence](#-licence)
-
-
-
-\---
-
-
-
-\## ✨ Fonctionnalités
-
-
-
-\### 🎚️ Levels
-
-\- XP par message et par vocal
-
-\- Rôles automatiques par niveau
-
-\- Messages de passage de niveau personnalisables
-
-\- Leaderboard
-
-\- Cooldown configurable
-
-\- Gestion manuelle de l'XP
-
-
-
-\### 📨 Invitations
-
-\- Tracking précis des invitations (comparaison de cache)
-
-\- Rôles automatiques par nombre d'invitations
-
-\- Messages de join/leave personnalisables
-
-\- Invitations d'événement (bonus)
-
-\- Leaderboard
-
-\- Historique des joins/leaves
-
-\- Fakelimit (ignorer les comptes récents)
-
-
-
-\### 📊 Statistiques
-
-\- Compteurs de salons en temps réel (membres, bots, boosts, etc.)
-
-\- Statistiques serveur / membre / salon
-
-\- Top membres les plus actifs (messages, vocal, invitations)
-
-\- Graphes d'évolution (Chart.js)
-
-\- Rôles star (jour/semaine, voc/msg)
-
-\- Starboard
-
-\- Liste des inactifs
-
-\- Membres inactifs depuis X temps
-
-
-
-\### 🛠️ Gestion serveur
-
-\- Profils personnalisés (champs custom)
-
-\- Système de réputation
-
-\- Anniversaires avec rôle automatique
-
-\- Rôles de badge (staff, partner, hype squad, etc.)
-
-\- Historique des pseudos
-
-\- Picart (compilation d'avatars)
-
-\- Commandes publiques (salons autorisés)
-
-\- Réinitialisation serveur
-
-
-
-\### 🤖 Contrôle du bot
-
-\- Statut, activité, nom, avatar, bannière
-
-\- Système d'owners
-
-\- Whitelist de serveurs
-
-\- Gestion multi-serveurs
-
-\- Changement de préfixe
-
-\- Mode text/slash/hybrid
-
-\- Thème des embeds
-
-
-
-\### 👤 Commandes publiques
-
-\- `;help` avec menu interactif
-
-\- `;profil` et `;profil-set`
-
-\- `;rep` (réputation)
-
-\- `;bday` (anniversaire)
-
-\- `;prevnames`
-
-\- `;zebry` (serveur support)
-
-
-
-\---
-
-
-
-\## 🔧 Prérequis
-
-
-
-\- \*\*Node.js 20+\*\* (\[télécharger](https://nodejs.org))
-
-\- \*\*npm\*\* (inclus avec Node.js)
-
-\- Un \*\*compte Discord\*\* avec accès au \[portail développeur](https://discord.com/developers/applications)
-
-\- (Optionnel) \*\*Docker\*\* et \*\*Docker Compose\*\* pour le déploiement
-
-
-
-\---
-
-
-
-\## 🚀 Installation rapide
-
-
-
-\### 1. Cloner ou créer le projet
-
-
+# 🦓 Zebry-Tools
+
+> Bot Discord complet de gestion de serveur : XP, invitations, statistiques, rôles automatiques, profils personnalisés, starboard, sondages, images de bienvenue, **alias de commandes personnalisés**, et bien plus.
+
+[![Discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)](https://discord.js.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://sqlite.org)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**Plus de 130 commandes** réparties dans **6 modules**, avec **9 tâches cron automatiques** et un **système d'alias de commandes**.
+
+---
+
+## 📋 Table des matières
+
+- [Fonctionnalités](#-fonctionnalités)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+  - [Méthode 1 — Locale (Node.js)](#méthode-1--locale-nodejs)
+  - [Méthode 2 — Docker](#méthode-2--docker)
+  - [Méthode 3 — Proxmox (multi-bots)](#méthode-3--proxmox-multi-bots)
+- [Configuration](#️-configuration)
+- [Structure du projet](#-structure-du-projet)
+- [Commandes](#-commandes)
+- [Tâches automatiques](#-tâches-automatiques-cron)
+- [Logs](#-logs)
+- [Sauvegardes](#-sauvegardes)
+- [Dépannage](#-dépannage)
+
+---
+
+## ✨ Fonctionnalités
+
+### 🎚️ Module Levels
+- XP par message et par vocal
+- Rôles automatiques par niveau (avec cumul optionnel)
+- **Synchronisation automatique des rôles de niveau** (quotidien + commande `;synclevels`)
+- Messages de passage de niveau personnalisables
+- Leaderboard
+- Cooldown configurable
+- Gestion manuelle de l'XP (`add`, `remove`, `reset`, `resetall`)
+- Rates XP configurables par salon
+
+### 📨 Module Invitations
+- Tracking précis des invitations (comparaison de cache)
+- Rôles automatiques par nombre d'invitations
+- Messages de join/leave personnalisables
+- **Image de bienvenue style Koya** (avatar + nom + footer personnalisable)
+- Invitations d'événement (bonus) séparées
+- Leaderboard invitations et events
+- Historique complet des joins/leaves
+- **Safejoin** : ignore les arrivées/départs trop rapides (anti-raid)
+- Fakelimit (ignorer les comptes trop récents)
+- Reset au leave configurable (invites, events, XP)
+
+### 📊 Module Statistiques
+- Compteurs de salons en temps réel (membres, bots, boosts, etc.)
+- Statistiques serveur / membre / salon
+- Top membres les plus actifs (messages, vocal, invitations)
+- Graphes d'évolution (Chart.js)
+- **Rôles Star multi-rôles et multi-membres** :
+  - Plusieurs rôles configurables par type (voc/msg) et période (jour/semaine)
+  - Nombre de membres récompensés configurable par règle
+  - Rôles autorisés / interdits
+- Starboard
+- Liste des membres inactifs
+- Embed de statistiques
+- Sondages
+
+### 🛠️ Module Gestion serveur
+- Profils personnalisés (champs custom)
+- Système de réputation
+- Anniversaires avec rôle automatique
+- Rôles de badge (staff, partner, hype squad, etc.)
+- Historique des pseudos
+- Picart (compilation d'avatars)
+- Commandes publiques (salons autorisés)
+- Réinitialisation serveur
+
+### 🤖 Module Contrôle du bot
+- Statut, activité, nom, avatar, bannière
+- Système d'owners
+- Whitelist de serveurs
+- Gestion multi-serveurs
+- Changement de préfixe
+- Mode text/slash/hybrid
+- Thème des embeds
+- **Permissions par serveur** (`;setperm`) : configure qui peut utiliser quelles commandes sur chaque serveur
+- **Alias de commandes personnalisés** (`;customcommand`) : renommer n'importe quelle commande (en préfixe ET en slash) pour chaque serveur
+
+### 👤 Module Commandes publiques
+- `;help` avec menu interactif
+- `;profil` et `;profil-set`
+- `;rep` (réputation)
+- `;bday` (anniversaire)
+- `;prevnames`
+- `;zebry` (serveur support)
+
+---
+
+## 🔧 Prérequis
+
+| Outil | Version | Obligatoire |
+|---|---|---|
+| **Node.js** | ≥ 20 | ✅ |
+| **npm** | ≥ 9 | ✅ |
+| **Docker** | ≥ 24 | ❌ (recommandé pour prod) |
+| **Docker Compose** | ≥ 2 | ❌ (recommandé pour prod) |
+| Compte Discord + serveur | — | ✅ |
+
+---
+
+## 🚀 Installation
+
+### Méthode 1 — Locale (Node.js)
+
+#### 1. Créer le bot sur Discord
+
+1. Va sur https://discord.com/developers/applications
+2. **New Application** → nomme-le **"Zebry-Tools"**
+3. Onglet **Bot** :
+   - **Reset Token** → copie le token
+   - Active les **3 intents privilégiés** :
+     - ✅ Presence Intent
+     - ✅ Server Members Intent
+     - ✅ Message Content Intent
+4. Onglet **OAuth2 → General** → copie le **Client ID**
+5. Onglet **OAuth2 → URL Generator** :
+   - Scopes : `bot` + `applications.commands`
+   - Permissions : `Administrator` (ou minimum : View Channels, Manage Roles, Manage Channels, Send Messages, Embed Links, Attach Files, Read Message History, Manage Messages, Add Reactions, Use External Emojis, Use Application Commands, Connect, Speak)
+   - Copie l'URL générée et invite le bot sur ton serveur
+
+#### 2. Cloner le projet
 
 ```bash
-
-mkdir zebry-tools \&\& cd zebry-tools
-
-\# Copie tous les fichiers dans la structure ci-dessous
-
+git clone https://github.com/bymael/zebry-tools.git
+cd zebry-tools
 ```
 
+#### 3. Configurer `.env`
 
-
-\### 2. Créer le bot sur Discord
-
-
-
-1\. Va sur https://discord.com/developers/applications
-
-2\. \*\*New Application\*\* → nomme-le "Zebry-Tools"
-
-3\. Onglet \*\*Bot\*\* :
-
-&#x20;  - \*\*Reset Token\*\* → copie le token
-
-&#x20;  - Active les 3 intents :
-
-&#x20;    - ✅ Presence Intent
-
-&#x20;    - ✅ Server Members Intent
-
-&#x20;    - ✅ Message Content Intent
-
-4\. Onglet \*\*OAuth2\*\* → copie le \*\*Client ID\*\*
-
-5\. Onglet \*\*OAuth2 → URL Generator\*\* :
-
-&#x20;  - Scopes : `bot`, `applications.commands`
-
-&#x20;  - Permissions : `Administrator` (recommandé)
-
-&#x20;  - Copie l'URL générée et invite le bot sur ton serveur
-
-
-
-\### 3. Configurer `.env`
-
-
+```bash
+cp .env.example .env
+nano .env
+```
 
 ```env
-
-DISCORD\_TOKEN=ton\_token\_ici
-
-CLIENT\_ID=ton\_client\_id
-
-GUILD\_ID=ton\_serveur\_de\_test
-
-MAIN\_PREFIX=;
-
+DISCORD_TOKEN=ton_token_ici
+CLIENT_ID=ton_client_id
+GUILD_ID=ton_serveur_de_test
+MAIN_PREFIX=;
 ```
 
-
-
-\### 4. Installer
-
-
+#### 4. Installer
 
 ```bash
-
 npm install
-
 ```
 
-
-
-\### 5. Déployer les slash commands
-
-
+#### 5. Déployer les slash commands
 
 ```bash
-
+# Local (immédiat)
 npm run deploy
 
+# Global (production, ~1h)
+npm run deploy:global
 ```
 
-
-
-\### 6. Lancer
-
-
+#### 6. Lancer
 
 ```bash
-
 npm start
-
 ```
 
+#### 7. Vérifier
 
+```
+[INFO] 🦓 Zebry-Tools connecté en tant que Zebry-Tools#1234
+[INFO] ⏰ Démarrage des tâches cron...
+[SUCCESS] ✅ Zebry-Tools est prêt.
+```
 
-Le bot est en ligne. Tape `;help` dans Discord pour tester.
+Tape `;help` dans Discord.
 
+---
 
+### Méthode 2 — Docker
 
-\---
+```bash
+cp .env.example .env
+nano .env
+docker compose up -d
+docker compose exec zebry-tools npm run deploy
+docker compose logs -f
+```
 
+---
 
+### Méthode 3 — Proxmox (multi-bots)
 
-\## ⚙️ Configuration
+```bash
+# Sur l'hôte Proxmox
+bash create-bot-host.sh
 
+# Puis
+ssh root@<IP_DU_LXC>
+cd /opt/bots
+git clone https://github.com/bymael/zebry-tools.git zebry-tools
+nano zebry-tools/.env
 
+# Déploiement
+cd zebry-tools
+docker run --rm -v "$PWD":/app -w /app node:20 npm install
+docker run --rm -v "$PWD":/app -w /app node:20 npm run deploy
 
-\### Variables d'environnement (`.env`)
+# Lancement
+cd /opt/bots
+./manage.sh start
+```
 
+Gestion via Portainer : `http://<IP_DU_LXC>:9000`
 
+---
+
+## ⚙️ Configuration
+
+### Variables `.env`
 
 | Variable | Obligatoire | Description |
-
 |---|---|---|
+| `DISCORD_TOKEN` | ✅ | Token du bot |
+| `CLIENT_ID` | ✅ | Application ID |
+| `GUILD_ID` | ⚠️ | Serveur de test |
+| `MAIN_PREFIX` | ❌ | Préfixe par défaut (défaut : `;`) |
 
-| `DISCORD\_TOKEN` | ✅ | Token du bot |
+### `src/config.js`
 
-| `CLIENT\_ID` | ✅ | ID de l'application |
+Tu peux modifier les couleurs, les valeurs d'XP, le nom du bot, etc.
 
-| `GUILD\_ID` | ⚠️ | Serveur de test pour déploiement local |
+### Permissions recommandées
 
-| `MAIN\_PREFIX` | ❌ | Préfixe par défaut (défaut : `;`) |
+Si tu ne veux pas donner `Administrator`, coche au minimum :
+- View Channels, Manage Channels, Manage Roles, Manage Webhooks
+- Create Invite, Change Nickname, Manage Nicknames, Moderate Members
+- Send Messages, Send Messages in Threads, Embed Links, Attach Files
+- Read Message History, Add Reactions, Use External Emojis, Manage Messages
+- Use Application Commands
+- Connect, Speak, Move Members
 
+⚠️ Le rôle du bot doit être **au-dessus** de tous les rôles qu'il gère.
 
+---
 
-\### Config (`src/config.js`)
-
-
-
-Tu peux modifier :
-
-\- Les couleurs des embeds
-
-\- Les valeurs d'XP (min/max par message, XP par minute vocale)
-
-\- Le nom du bot
-
-\- L'exposant de la courbe d'XP
-
-
-
-\---
-
-
-
-\## 📁 Structure du projet
-
-
+## 📁 Structure
 
 ```
-
 zebry-tools/
-
-├── .env                    # Variables sensibles (non versionné)
-
+├── .env
+├── .env.example
 ├── .gitignore
-
 ├── package.json
-
 ├── README.md
-
-├── INSTALLATION.txt
-
 ├── Dockerfile
-
 ├── docker-compose.yml
-
-├── data.db                 # SQLite (généré auto)
-
-├── backups/                # Sauvegardes auto
-
-├── logs/                   # Logs rotatifs
-
+├── data.db
+├── backups/
+├── logs/
 └── src/
-
-&#x20;   ├── index.js            # Point d'entrée
-
-&#x20;   ├── deploy-commands.js  # Déploiement des slash
-
-&#x20;   ├── config.js
-
-&#x20;   ├── logger.js           # Système de logs
-
-&#x20;   ├── database/
-
-&#x20;   │   ├── schema.sql
-
-&#x20;   │   └── db.js
-
-&#x20;   ├── handlers/
-
-&#x20;   │   ├── commandHandler.js
-
-&#x20;   │   └── eventHandler.js
-
-&#x20;   ├── events/
-
-&#x20;   │   ├── ready.js
-
-&#x20;   │   ├── interactionCreate.js
-
-&#x20;   │   ├── messageCreate.js
-
-&#x20;   │   ├── voiceStateUpdate.js
-
-&#x20;   │   ├── guildMemberAdd.js
-
-&#x20;   │   ├── guildMemberRemove.js
-
-&#x20;   │   ├── guildMemberUpdate.js
-
-&#x20;   │   └── messageReactionAdd.js
-
-&#x20;   ├── modules/
-
-&#x20;   │   ├── levels/
-
-&#x20;   │   │   └── commands/
-
-&#x20;   │   │       ├── level.js
-
-&#x20;   │   │       ├── leaderboard.js
-
-&#x20;   │   │       ├── cooldown.js
-
-&#x20;   │   │       ├── rate.js
-
-&#x20;   │   │       ├── rolelevel.js
-
-&#x20;   │   │       ├── lvlmessage.js
-
-&#x20;   │   │       ├── xp.js
-
-&#x20;   │   │       └── settingslevel.js
-
-&#x20;   │   ├── invites/
-
-&#x20;   │   │   └── commands/
-
-&#x20;   │   │       ├── invite.js
-
-&#x20;   │   │       ├── joinsetup.js
-
-&#x20;   │   │       ├── leavesetup.js
-
-&#x20;   │   │       ├── roleinvite.js
-
-&#x20;   │   │       ├── roleevent.js
-
-&#x20;   │   │       ├── manageinvite.js
-
-&#x20;   │   │       ├── manageevent.js
-
-&#x20;   │   │       ├── leavereset.js
-
-&#x20;   │   │       ├── listinvite.js
-
-&#x20;   │   │       ├── listjoin.js
-
-&#x20;   │   │       ├── listvanity.js
-
-&#x20;   │   │       ├── fakelimit.js
-
-&#x20;   │   │       └── settingsinvite.js
-
-&#x20;   │   ├── stats/
-
-&#x20;   │   │   └── commands/
-
-&#x20;   │   │       ├── compteur.js
-
-&#x20;   │   │       ├── stats.js
-
-&#x20;   │   │       ├── inactif.js
-
-&#x20;   │   │       ├── listbday.js
-
-&#x20;   │   │       ├── poll.js
-
-&#x20;   │   │       ├── roleancient.js
-
-&#x20;   │   │       ├── rolebadge.js
-
-&#x20;   │   │       ├── roleboost.js
-
-&#x20;   │   │       ├── rolevoc.js
-
-&#x20;   │   │       ├── rolebday.js
-
-&#x20;   │   │       ├── star.js
-
-&#x20;   │   │       ├── starboard.js
-
-&#x20;   │   │       ├── statembed.js
-
-&#x20;   │   │       ├── graph.js
-
-&#x20;   │   │       ├── settingsglobal.js
-
-&#x20;   │   │       └── resetallstats.js
-
-&#x20;   │   ├── server/
-
-&#x20;   │   │   └── commands/
-
-&#x20;   │   │       ├── ping.js
-
-&#x20;   │   │       ├── prefix.js
-
-&#x20;   │   │       ├── rep.js
-
-&#x20;   │   │       ├── managerep.js
-
-&#x20;   │   │       ├── badge.js
-
-&#x20;   │   │       ├── picart.js
-
-&#x20;   │   │       ├── profil.js
-
-&#x20;   │   │       ├── profilset.js
-
-&#x20;   │   │       ├── profilput.js
-
-&#x20;   │   │       ├── profilbadge.js
-
-&#x20;   │   │       ├── bday.js
-
-&#x20;   │   │       ├── prevnames.js
-
-&#x20;   │   │       ├── clearprevnames.js
-
-&#x20;   │   │       ├── public.js
-
-&#x20;   │   │       ├── resetserver.js
-
-&#x20;   │   │       ├── settingsephemeral.js
-
-&#x20;   │   │       └── settingsprofil.js
-
-&#x20;   │   ├── botcontrol/
-
-&#x20;   │   │   └── commands/
-
-&#x20;   │   │       ├── setname.js
-
-&#x20;   │   │       ├── setpic.js
-
-&#x20;   │   │       ├── setbanner.js
-
-&#x20;   │   │       ├── setprofil.js
-
-&#x20;   │   │       ├── theme.js
-
-&#x20;   │   │       ├── status.js
-
-&#x20;   │   │       ├── activity.js
-
-&#x20;   │   │       ├── removeactivity.js
-
-&#x20;   │   │       ├── owner.js
-
-&#x20;   │   │       ├── unowner.js
-
-&#x20;   │   │       ├── clearowners.js
-
-&#x20;   │   │       ├── wl.js
-
-&#x20;   │   │       ├── server.js
-
-&#x20;   │   │       ├── mode.js
-
-&#x20;   │   │       ├── mainprefix.js
-
-&#x20;   │   │       ├── mybots.js
-
-&#x20;   │   │       ├── changelog.js
-
-&#x20;   │   │       ├── helptype.js
-
-&#x20;   │   │       ├── autoupdate.js
-
-&#x20;   │   │       └── updatebot.js
-
-&#x20;   │   └── public/
-
-&#x20;   │       └── commands/
-
-&#x20;   │           ├── help.js
-
-&#x20;   │           ├── zebry.js
-
-&#x20;   │           └── replb.js
-
-&#x20;   ├── tasks/
-
-&#x20;   │   ├── index.js
-
-&#x20;   │   ├── birthdays.js
-
-&#x20;   │   ├── ancientRoles.js
-
-&#x20;   │   ├── boostRoles.js
-
-&#x20;   │   ├── badgeRoles.js
-
-&#x20;   │   ├── starRoles.js
-
-&#x20;   │   ├── counters.js
-
-&#x20;   │   └── cleanup.js
-
-&#x20;   └── utils/
-
-&#x20;       ├── counters.js
-
-&#x20;       ├── embeds.js
-
-&#x20;       ├── permissions.js
-
-&#x20;       ├── time.js
-
-&#x20;       └── flags.js
-
+    ├── index.js
+    ├── deploy-commands.js
+    ├── config.js
+    ├── logger.js
+    ├── database/
+    │   ├── schema.sql
+    │   └── db.js
+    ├── handlers/
+    │   ├── commandHandler.js         ← résolution des alias
+    │   └── eventHandler.js
+    ├── events/
+    │   ├── ready.js
+    │   ├── interactionCreate.js      ← résolution des alias
+    │   ├── messageCreate.js          ← résolution des alias
+    │   ├── voiceStateUpdate.js
+    │   ├── guildMemberAdd.js
+    │   ├── guildMemberRemove.js
+    │   ├── guildMemberUpdate.js
+    │   └── messageReactionAdd.js
+    ├── modules/
+    │   ├── levels/
+    │   │   └── commands/
+    │   │       ├── level.js
+    │   │       ├── leaderboard.js
+    │   │       ├── cooldown.js
+    │   │       ├── rate.js
+    │   │       ├── rolelevel.js
+    │   │       ├── lvlmessage.js
+    │   │       ├── xp.js
+    │   │       ├── synclevels.js        ← synchronisation
+    │   │       └── settingslevel.js
+    │   ├── invites/
+    │   │   └── commands/
+    │   │       ├── invite.js
+    │   │       ├── joinsetup.js
+    │   │       ├── leavesetup.js
+    │   │       ├── joinimage.js         ← image de bienvenue
+    │   │       ├── safejoin.js          ← anti-raid
+    │   │       ├── roleinvite.js
+    │   │       ├── roleevent.js
+    │   │       ├── manageinvite.js
+    │   │       ├── manageevent.js
+    │   │       ├── leavereset.js
+    │   │       ├── listinvite.js
+    │   │       ├── listjoin.js
+    │   │       ├── listvanity.js
+    │   │       ├── fakelimit.js
+    │   │       └── settingsinvite.js
+    │   ├── stats/
+    │   │   └── commands/
+    │   │       ├── compteur.js
+    │   │       ├── stats.js
+    │   │       ├── inactif.js
+    │   │       ├── listbday.js
+    │   │       ├── poll.js
+    │   │       ├── roleancient.js
+    │   │       ├── rolebadge.js
+    │   │       ├── roleboost.js
+    │   │       ├── rolevoc.js
+    │   │       ├── rolebday.js
+    │   │       ├── star.js              ← multi-rôles/membres
+    │   │       ├── starboard.js
+    │   │       ├── statembed.js
+    │   │       ├── graph.js
+    │   │       ├── settingsglobal.js
+    │   │       └── resetallstats.js
+    │   ├── server/
+    │   │   └── commands/
+    │   │       ├── ping.js
+    │   │       ├── prefix.js
+    │   │       ├── rep.js
+    │   │       ├── managerep.js
+    │   │       ├── badge.js
+    │   │       ├── picart.js
+    │   │       ├── profil.js
+    │   │       ├── profilset.js
+    │   │       ├── profilput.js
+    │   │       ├── profilbadge.js
+    │   │       ├── bday.js
+    │   │       ├── prevnames.js
+    │   │       ├── clearprevnames.js
+    │   │       ├── public.js
+    │   │       ├── resetserver.js
+    │   │       ├── settingsephemeral.js
+    │   │       └── settingsprofil.js
+    │   ├── botcontrol/
+    │   │   └── commands/
+    │   │       ├── setname.js
+    │   │       ├── setpic.js
+    │   │       ├── setbanner.js
+    │   │       ├── setprofil.js
+    │   │       ├── theme.js
+    │   │       ├── status.js
+    │   │       ├── activity.js
+    │   │       ├── removeactivity.js
+    │   │       ├── owner.js
+    │   │       ├── unowner.js
+    │   │       ├── clearowners.js
+    │   │       ├── wl.js
+    │   │       ├── server.js
+    │   │       ├── mode.js
+    │   │       ├── mainprefix.js
+    │   │       ├── mybots.js
+    │   │       ├── changelog.js
+    │   │       ├── helptype.js
+    │   │       ├── autoupdate.js
+    │   │       ├── updatebot.js
+    │   │       ├── setperm.js           ← permissions serveur
+    │   │       └── customcommand.js     ← alias de commandes
+    │   └── public/
+    │       └── commands/
+    │           ├── help.js
+    │           ├── zebry.js
+    │           └── replb.js
+    ├── tasks/
+    │   ├── index.js
+    │   ├── birthdays.js
+    │   ├── ancientRoles.js
+    │   ├── boostRoles.js
+    │   ├── badgeRoles.js
+    │   ├── starRoles.js                 ← multi-rôles/membres
+    │   ├── levelsSync.js                ← synchronisation auto
+    │   ├── counters.js
+    │   └── cleanup.js
+    └── utils/
+        ├── counters.js
+        ├── embeds.js
+        ├── permissions.js
+        ├── time.js
+        ├── flags.js
+        └── welcomeImage.js
 ```
 
+---
 
+## 🎮 Commandes
 
-\---
+Préfixe par défaut : `;` (configurable par serveur).
 
+> **💡 Nouveau : les alias de commandes**
+> Chaque serveur peut renommer n'importe quelle commande avec `;customcommand rename <commande> <nouveau_nom>`, ou créer des raccourcis avec `;customcommand add <alias> <commande>`. Les alias fonctionnent **en préfixe ET en slash**.
 
-
-\## 🎮 Commandes disponibles
-
-
-
-\### 🎚️ Levels
+### 🎚️ Levels
 
 | Commande | Description |
-
 |---|---|
-
-| `;level \[membre]` | Affiche le niveau |
-
+| `;level [membre]` | Niveau d'un membre |
 | `;leaderboard level` | Classement des niveaux |
-
 | `;cooldown <temps>` | Cooldown XP |
-
 | `;rate level/message/voc/mute` | Rates XP |
-
 | `;rolelevel add/del/cumul/list` | Rôles de niveau |
-
 | `;lvlmessage on/off/set` | Messages de niveau |
-
 | `;xp add/remove/reset/resetall` | Gestion XP |
+| `;synclevels` | Synchronise les rôles de niveau |
+| `;settingslevel` | Paramètres |
 
-| `;settingslevel` | Paramètres du module |
-
-
-
-\### 📨 Invitations
+### 📨 Invitations
 
 | Commande | Description |
-
 |---|---|
-
-| `;invite \[membre]` | Invitations d'un membre |
-
+| `;invite [membre]` | Invitations d'un membre |
 | `;leaderboard invite/event` | Classements |
-
 | `;joinsetup channel/message/embed` | Config join |
-
 | `;leavesetup channel/message/embed` | Config leave |
-
-| `;roleinvite add/del/cumul/list` | Rôles d'invite |
-
+| `;joinimage footer/background/on/off` | Image de bienvenue style Koya |
+| `;safejoin <secondes>` | Anti-raid |
+| `;roleinvite add/del/cumul/list` | Rôles d'invitation |
 | `;roleevent add/del/list` | Rôles d'event |
-
 | `;manageinvite add/del/reset/resetall` | Gestion manuelle |
-
 | `;manageevent add/del/reset/resetall` | Gestion events |
-
 | `;leavereset invite/event/xp` | Reset au leave |
-
 | `;listinvite` `;listjoin` `;listvanity` | Listes |
-
 | `;fakelimit <jours>` | Ignore les comptes récents |
-
 | `;settingsinvite` | Paramètres |
 
-
-
-\### 📊 Statistiques
+### 📊 Statistiques
 
 | Commande | Description |
-
 |---|---|
-
 | `;compteur add/del/list` | Salons compteurs |
-
-| `;stats server/user/channel/best` | Statistiques |
-
+| `;stats server/user/channel/best` | Statistiques détaillées |
 | `;inactif <temps>` | Membres inactifs |
-
 | `;listbday` | Anniversaires |
-
 | `;poll <question> <options>` | Sondage |
-
 | `;roleancient add/del/cumul/list` | Rôles d'ancienneté |
-
 | `;rolebadge add/del/list` | Rôles de badge |
-
 | `;roleboost add/del/cumul/list` | Rôles de boost |
-
 | `;rolebday <role>` | Rôle d'anniversaire |
-
 | `;rolevoc` | Rôles vocaux |
-
-| `;star on/off/roles/allow/deny` | Rôles star |
-
+| `;star on/off/roles/allow/deny` | Rôles Star multi-rôles/membres |
 | `;starboard channel/threshold/off` | Starboard |
-
 | `;statembed` | Embed de stats |
-
-| `;graph` | Graphe d'activité |
-
-| `;settingsglobal` | Paramètres globaux |
-
+| `;graph` | Graphe |
+| `;settingsglobal` | Paramètres |
 | `;resetallstats` | Reset stats |
 
-
-
-\### 🛠️ Gestion serveur
+### 🛠️ Gestion serveur
 
 | Commande | Description |
-
 |---|---|
-
 | `;ping` | Latence |
-
-| `;prefix <prefix>` | Préfixe du serveur |
-
+| `;prefix <prefix>` | Préfixe |
 | `;rep <membre>` | +1 réputation |
-
 | `;managerep add/del` | Gestion réputation |
-
 | `;badge <emoji>` | Liste avec badge |
-
 | `;picart` | Compile les avatars |
-
-| `;profil \[membre]` | Profil |
-
+| `;profil [membre]` | Profil |
 | `;profilset <champ> <valeur>` | Modifie son profil |
-
 | `;profilput <membre> <champ> <valeur>` | Modifie un profil |
-
 | `;profilbadge <cible> <emoji>` | Badge de profil |
-
 | `;bday <JJ/MM>` | Anniversaire |
-
-| `;prevnames \[membre]` | Anciens pseudos |
-
+| `;prevnames [membre]` | Anciens pseudos |
 | `;clearprevnames` | Supprime l'historique |
-
 | `;public allow/deny` | Commandes publiques |
-
 | `;resetserver` | Reset serveur |
-
 | `;settingsephemeral` | Commandes invisibles |
-
 | `;settingsprofil` | Champs de profil |
 
-
-
-\### 🤖 Contrôle du bot
+### 🤖 Contrôle du bot
 
 | Commande | Description |
-
 |---|---|
-
 | `;setname <nom>` | Nom du bot |
-
-| `;setpic <url>` | Avatar du bot |
-
-| `;setbanner <url>` | Bannière du bot |
-
+| `;setpic <url>` | Avatar |
+| `;setbanner <url>` | Bannière |
 | `;setprofil` | Nom + pdp + bannière |
-
 | `;theme <couleur>` | Couleur des embeds |
-
 | `;status <online/idle/dnd/invisible>` | Statut |
-
 | `;activity <type> <texte>` | Activité |
-
 | `;removeactivity` | Supprime l'activité |
-
-| `;owner \[membre]` | Ajoute/liste les owners |
-
+| `;owner [membre]` | Ajoute/liste les owners |
 | `;unowner <membre>` | Retire un owner |
-
 | `;clearowners` | Supprime tous les owners |
-
 | `;wl add/del/show/clear` | Whitelist |
-
 | `;server list/leave/invite` | Gestion serveurs |
-
 | `;mode <text/hybrid/slash>` | Mode des commandes |
-
 | `;mainprefix <prefix>` | Préfixe par défaut |
-
 | `;mybots` | Liens d'invitation |
-
 | `;changelog` | Historique |
-
 | `;helptype <type>` | Type de menu help |
-
 | `;autoupdate <on/off>` | Auto-update |
-
 | `;updatebot` | Redémarre le bot |
+| `;setperm add/del/list` | Permissions par serveur |
+| `;customcommand add/rename/del/list` | **Alias de commandes** |
 
-
-
-\### 👤 Public
+### 👤 Public
 
 | Commande | Description |
-
 |---|---|
-
-| `;help \[module]` | Aide |
-
+| `;help [module]` | Aide interactive |
 | `;zebry` | Serveur support |
-
 | `;replb` | Classement réputation |
 
+---
 
-
-\---
-
-
-
-\## 🌐 Déploiement en production
-
-
-
-\### Avec Docker (recommandé)
-
-
+### 🔧 Exemples d'alias
 
 ```bash
+# Créer un alias raccourci
+;customcommand add b ;level
 
-\# 1. Configurer .env
+# Renommer complètement une commande
+;customcommand rename help aide
 
-cp .env.example .env
+# Voir tous les alias
+;customcommand list
 
-\# Éditer .env avec tes vraies valeurs
-
-
-
-\# 2. Lancer
-
-docker-compose up -d
-
-
-
-\# 3. Voir les logs
-
-docker-compose logs -f
-
-
-
-\# 4. Arrêter
-
-docker-compose down
-
+# Supprimer un alias
+;customcommand del b
 ```
 
+Après `;customcommand rename help aide`, la commande `;aide` fonctionne exactement comme `;help`, et `/aide` fonctionne aussi (si enregistrée en slash). La commande originale `;help` reste toujours disponible.
 
+---
 
-\### Sans Docker (VPS)
+## ⏰ Tâches automatiques (cron)
 
+| Tâche | Fréquence | Rôle |
+|---|---|---|
+| Anniversaires | 00:05 quotidien | Donne le rôle bday |
+| Rôles ancienneté | Toutes les heures | Rôles selon l'ancienneté |
+| Rôles boost | Toutes les 30 min | Rôles selon le boost |
+| Rôles badge | Toutes les 6h | Rôles selon les flags Discord |
+| Rôles Star (jour) | 00:10 quotidien | Récompense les N membres les plus actifs du jour |
+| Rôles Star (semaine) | Lundi 00:15 | Récompense les N membres les plus actifs de la semaine |
+| Compteurs | Toutes les 10 min | Met à jour les salons compteurs |
+| Sync niveaux | 04:00 quotidien | Synchronise les rôles de niveau |
+| Nettoyage + backup | 03:00 quotidien | Nettoie la DB + backup `data.db` |
 
+---
 
-```bash
+## 📝 Logs
 
-\# Installer Node.js 20
-
-curl -fsSL https://deb.nodesource.com/setup\_20.x | sudo -E bash -
-
-sudo apt install -y nodejs
-
-
-
-\# Cloner le projet
-
-git clone <ton-repo> zebry-tools
-
-cd zebry-tools
-
-
-
-\# Installer
-
-npm install
-
-
-
-\# Déployer
-
-npm run deploy:global
-
-
-
-\# Lancer avec PM2 (redémarre auto)
-
-npm install -g pm2
-
-pm2 start src/index.js --name zebry-tools
-
-pm2 save
-
-pm2 startup
+Système rotatif (5 Mo max, 7 fichiers conservés).
 
 ```
-
-
-
-\---
-
-
-
-\## 💾 Sauvegarde
-
-
-
-\### Manuelle
-
-
-
-```bash
-
-cp data.db data.db.backup
-
+logs/
+├── combined.log
+├── error.log
+└── *.log.YYYY-MM-DD
 ```
 
-
-
-\### Automatique
-
-
-
-La tâche `cleanup.js` fait un backup quotidien à 3h dans `./backups/`, avec 30 jours de rétention.
-
-
-
-\### Restaurer
-
-
-
 ```bash
-
-\# Arrêter le bot
-
-pm2 stop zebry-tools   # ou docker-compose down
-
-
-
-\# Restaurer
-
-cp backups/data-2024-01-15.db data.db
-
-
-
-\# Relancer
-
-pm2 start zebry-tools  # ou docker-compose up -d
-
+tail -f logs/combined.log
+docker compose logs -f zebry-tools
 ```
 
+---
 
+## 💾 Sauvegardes
 
-\---
+**Manuelle :** `cp data.db data.db.backup`
+**Automatique :** backup quotidien à 3h dans `./backups/`, rétention 30 jours
+**Restaurer :** `cp backups/data-2024-01-15.db data.db`
+**Proxmox :** backup quotidien du LXC via l'interface Proxmox
 
+---
 
+## 🐛 Dépannage
 
-\## 🐛 Dépannage
+### `TokenInvalid`
+→ Recopie le token depuis le portail Discord.
 
+### `Used disallowed intents`
+→ Active Presence, Members, MessageContent sur le portail.
 
+### `Missing Permissions`
+→ Le rôle du bot doit être **au-dessus** des rôles gérés.
 
-\### Le bot ne démarre pas
+### `SQLITE_BUSY`
+→ `pkill node` ou `docker compose restart zebry-tools`.
 
-
-
+### `better-sqlite3` ne compile pas
 ```bash
-
-\# Vérifier les logs
-
-cat logs/error.log
-
-cat logs/combined.log
-
-```
-
-
-
-\### "Used disallowed intents"
-
-
-
-→ Active les 3 intents sur le portail Discord (Presence, Members, MessageContent)
-
-
-
-\### "Missing Permissions"
-
-
-
-→ Vérifie que le rôle du bot est \*\*au-dessus\*\* des rôles qu'il doit gérer
-
-
-
-\### "SQLITE\_BUSY"
-
-
-
-→ Tue les autres processus : `pkill node`
-
-
-
-\### better-sqlite3 ne compile pas
-
-
-
-```bash
-
-\# Linux
-
 sudo apt install build-essential python3
-
 npm rebuild better-sqlite3
-
-
-
-\# Windows
-
-npm install --global windows-build-tools
-
-npm rebuild better-sqlite3
-
 ```
 
+### Les slash commands n'apparaissent pas
+→ `npm run deploy` (local) ou attends 1h (global).
 
+### Alias non reconnu
+→ Vérifie que l'alias existe : `;customcommand list`. Il est propre à chaque serveur.
 
-\### Slash commands ne s'affichent pas
+---
 
+## 🏗️ Stack technique
 
+| Composant | Rôle |
+|---|---|
+| **discord.js v14** | Librairie Discord |
+| **better-sqlite3** | Base de données |
+| **node-cron** | Tâches planifiées |
+| **chartjs-node-canvas** | Graphes |
+| **canvas** | Génération d'images |
+| **dotenv** | Variables d'environnement |
+| **Docker / Portainer / Watchtower** | Production |
 
-→ Attends 1h (propagation globale) ou utilise `npm run deploy` (local, immédiat)
+---
 
+## 📜 Licence
 
+MIT — Voir [LICENSE](LICENSE).
 
-\### data.db ne se crée pas
+---
 
-
-
-→ Vérifie les droits : `chmod 755 .` puis relance
-
-
-
-\---
-
-
-
-\## 📜 Licence
-
-
-
-MIT — Utilisation libre, modification et distribution autorisées.
-
-
-
-\---
-
-
-
-\## 🙏 Crédits
-
-
-
-\- \[discord.js](https://discord.js.org) — Librairie Discord
-
-\- \[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) — Base de données
-
-\- \[node-cron](https://github.com/node-cron/node-cron) — Tâches planifiées
-
-\- \[chartjs-node-canvas](https://github.com/SeanSobey/ChartjsNodeCanvas) — Graphes
-
+<p align="center">
+  <strong>🦓 Zebry-Tools</strong><br>
+  Fait avec ❤️ pour la communauté Discord
+</p>
