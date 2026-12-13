@@ -1,0 +1,243 @@
+═══════════════════════════════════════════════════════════════════
+  ZEBRY-TOOLS — GUIDE D'INSTALLATION COMPLET
+═══════════════════════════════════════════════════════════════════
+
+Suis les étapes DANS L'ORDRE. Ne saute rien.
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 1 — CRÉER LE BOT SUR LE PORTAIL DISCORD
+───────────────────────────────────────────────────────────────────
+
+1. Va sur https://discord.com/developers/applications
+2. Clique sur "New Application"
+3. Nomme-le "Zebry-Tools" → Accepte les conditions
+4. Onglet "Bot" (menu de gauche) :
+   - Clique "Reset Token" → Copie le token (garde-le secret !)
+   - Active CES 3 INTENTS PRIVILÉGIÉS (obligatoire) :
+       ✅ PRESENCE INTENT
+       ✅ SERVER MEMBERS INTENT
+       ✅ MESSAGE CONTENT INTENT
+   - Clique "Save Changes"
+5. Onglet "OAuth2" → "General" :
+   - Copie le "CLIENT ID"
+6. Onglet "OAuth2" → "URL Generator" :
+   - Scopes : ✅ bot  ✅ applications.commands
+   - Permissions : coche TOUT ce qui est listé dans la section
+     "PERMISSIONS À COCHER" ci-dessous
+   - Copie l'URL générée en bas
+7. Colle cette URL dans ton navigateur
+8. Choisis ton serveur de test → Autorise
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 2 — PERMISSIONS À COCHER (URL Generator)
+───────────────────────────────────────────────────────────────────
+
+GENERAL SERVER PERMISSIONS :
+  ✅ View Channels
+  ✅ Manage Channels
+  ✅ Manage Roles
+  ✅ Manage Emojis and Stickers
+  ✅ View Audit Log
+  ✅ Manage Webhooks
+  ✅ Manage Server
+
+MEMBERSHIP PERMISSIONS :
+  ✅ Create Invite
+  ✅ Change Nickname
+  ✅ Manage Nicknames
+  ✅ Kick Members
+  ✅ Ban Members
+  ✅ Moderate Members
+
+TEXT CHANNEL PERMISSIONS :
+  ✅ Send Messages
+  ✅ Send Messages in Threads
+  ✅ Create Public Threads
+  ✅ Create Private Threads
+  ✅ Embed Links
+  ✅ Attach Files
+  ✅ Add Reactions
+  ✅ Use External Emojis
+  ✅ Mention Everyone
+  ✅ Manage Messages
+  ✅ Read Message History
+  ✅ Use Application Commands
+
+VOICE CHANNEL PERMISSIONS :
+  ✅ Connect
+  ✅ Speak
+  ✅ Mute Members
+  ✅ Deafen Members
+  ✅ Move Members
+
+ADVANCED PERMISSIONS :
+  ✅ Administrator  (recommandé pour simplifier)
+
+⚠️  IMPORTANT : Le rôle du bot DOIT être placé AU-DESSUS
+    de tous les rôles qu'il doit gérer (rôles de niveau,
+    rôles d'invite, rôles star, etc.) dans la hiérarchie
+    des rôles du serveur.
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 3 — PRÉPARER LE PROJET
+───────────────────────────────────────────────────────────────────
+
+1. Crée un dossier :
+   mkdir zebry-tools && cd zebry-tools
+
+2. Crée tous les fichiers dans la structure suivante :
+   (voir la structure complète dans le README.md)
+
+3. Ouvre un terminal dans le dossier :
+   cd zebry-tools
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 4 — CONFIGURER LE FICHIER .env
+───────────────────────────────────────────────────────────────────
+
+Crée un fichier ".env" à la racine avec :
+
+   DISCORD_TOKEN=ton_token_ici
+   CLIENT_ID=ton_client_id
+   GUILD_ID=ton_serveur_de_test
+   MAIN_PREFIX=;
+
+Remplace :
+  - ton_token_ici     → le token de l'étape 1.4
+  - ton_client_id     → le client ID de l'étape 1.5
+  - ton_serveur_de_test → clic droit sur ton serveur Discord
+                          → "Copier l'ID du serveur"
+                          (active le mode développeur dans
+                          Paramètres Discord > Avancés)
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 5 — INSTALLER LES DÉPENDANCES
+───────────────────────────────────────────────────────────────────
+
+npm install
+
+Si better-sqlite3 échoue à compiler :
+
+  Linux (Debian/Ubuntu) :
+    sudo apt install build-essential python3
+    npm rebuild better-sqlite3
+
+  Windows :
+    npm install --global windows-build-tools
+    npm rebuild better-sqlite3
+
+  macOS :
+    xcode-select --install
+    npm rebuild better-sqlite3
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 6 — DÉPLOYER LES SLASH COMMANDS
+───────────────────────────────────────────────────────────────────
+
+Pour un serveur de test :
+   npm run deploy
+
+Pour la production (global, prend 1h) :
+   npm run deploy:global
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 7 — LANCER LE BOT
+───────────────────────────────────────────────────────────────────
+
+   npm start
+
+Ou en mode développement (redémarre auto) :
+   npm run dev
+
+Tu dois voir dans la console :
+   🦓 Zebry-Tools connecté en tant que Zebry-Tools#1234
+   ⏰ Démarrage des tâches cron...
+   ✅ Tâches cron démarrées.
+
+Le fichier "data.db" est créé automatiquement au premier lancement.
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 8 — TESTER LE BOT
+───────────────────────────────────────────────────────────────────
+
+Dans ton serveur Discord :
+
+   ;help            → menu d'aide
+   ;ping            → latence
+   ;level           → ton niveau
+   ;stats server    → stats du serveur
+   ;prefix !        → change le préfixe
+
+Si ça répond, le bot fonctionne.
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 9 — HÉBERGER EN PRODUCTION (OPTIONNEL)
+───────────────────────────────────────────────────────────────────
+
+Option A — VPS (recommandé, ~5€/mois)
+  - OVH, Scaleway, Hetzner, DigitalOcean...
+  - Installe Node.js 20+, Docker, Docker Compose
+  - Suis le docker-compose.yml fourni
+
+Option B — Hébergeur gratuit
+  - Railway.app (500h/mois gratuit)
+  - Render.com (750h/mois gratuit)
+  - Fly.io (limité mais gratuit)
+  ⚠️ Ces services peuvent endormir le bot s'il n'a
+    pas d'activité. Pour un bot 24/7, préfère un VPS.
+
+───────────────────────────────────────────────────────────────────
+  ÉTAPE 10 — SAUVEGARDER LA BASE DE DONNÉES
+───────────────────────────────────────────────────────────────────
+
+Manuel :
+   cp data.db data.db.backup
+
+Automatique (cron quotidien à 3h) :
+   La tâche "cleanup.js" fait déjà un backup dans ./backups/
+   (30 jours de rétention)
+
+───────────────────────────────────────────────────────────────────
+  CHECKLIST FINALE
+───────────────────────────────────────────────────────────────────
+
+  [ ] Bot créé sur le portail Discord
+  [ ] Token copié dans .env
+  [ ] Client ID copié dans .env
+  [ ] GUILD_ID copié dans .env
+  [ ] 3 intents activés (Presence, Members, MessageContent)
+  [ ] URL OAuth2 générée et bot invité sur le serveur
+  [ ] Rôle du bot en haut de la hiérarchie
+  [ ] npm install réussi
+  [ ] npm run deploy réussi
+  [ ] npm start → bot en ligne
+  [ ] data.db créé automatiquement
+  [ ] ;help répond dans Discord
+
+Si tout est coché, Zebry-Tools est prêt. 🦓
+
+───────────────────────────────────────────────────────────────────
+  EN CAS DE PROBLÈME
+───────────────────────────────────────────────────────────────────
+
+"TokenInvalid" ou "Used disallowed intents"
+  → Vérifie .env et les 3 intents sur le portail
+
+"Missing Permissions"
+  → Vérifie que le rôle du bot est bien au-dessus des
+    rôles qu'il doit gérer, et qu'il a Administrator
+
+"SQLITE_CANTOPEN"
+  → Vérifie les droits d'écriture : chmod 755 .
+
+"SQLITE_BUSY"
+  → Tue les autres processus : pkill node
+
+better-sqlite3 ne compile pas
+  → Installe les build tools (voir Étape 5)
+
+Commande slash ne s'affiche pas
+  → Attends 1h (propagation globale)
+  → Ou utilise npm run deploy (local, immédiat)
+
+═══════════════════════════════════════════════════════════════════

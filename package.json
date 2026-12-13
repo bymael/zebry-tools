@@ -1,0 +1,27 @@
+{
+  "name": "zebry-tools",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "chart.js": "^4.4.0",
+    "chartjs-node-canvas": "^4.1.6",
+    "discord.js": "^14.15.0",
+    "dotenv": "^16.4.0",
+    "node-cron": "^3.0.3"
+  },
+  "scripts": {
+  "start": "node src/index.js",
+  "dev": "nodemon src/index.js",
+  "deploy": "node src/deploy-commands.js",
+  "deploy:global": "node src/deploy-commands.js --global"
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
