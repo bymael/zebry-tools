@@ -1,13 +1,13 @@
 # 🦓 Zebry-Tools
 
-> Bot Discord complet de gestion de serveur : XP, invitations, statistiques, rôles automatiques, profils personnalisés, starboard, sondages, et bien plus.
+> Bot Discord complet de gestion de serveur : XP, invitations, statistiques, rôles automatiques, profils personnalisés, starboard, sondages, images de bienvenue, **alias de commandes personnalisés**, et bien plus.
 
 [![Discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)](https://discord.js.org)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://sqlite.org)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Plus de 130 commandes** réparties dans **6 modules**, avec **8 tâches cron automatiques**.
+**Plus de 130 commandes** réparties dans **6 modules**, avec **9 tâches cron automatiques** et un **système d'alias de commandes**.
 
 ---
 
@@ -25,9 +25,7 @@
 - [Tâches automatiques](#-tâches-automatiques-cron)
 - [Logs](#-logs)
 - [Sauvegardes](#-sauvegardes)
-- [Mise à jour](#-mise-à-jour)
 - [Dépannage](#-dépannage)
-- [Licence](#-licence)
 
 ---
 
@@ -36,6 +34,7 @@
 ### 🎚️ Module Levels
 - XP par message et par vocal
 - Rôles automatiques par niveau (avec cumul optionnel)
+- **Synchronisation automatique des rôles de niveau** (quotidien + commande `;synclevels`)
 - Messages de passage de niveau personnalisables
 - Leaderboard
 - Cooldown configurable
@@ -45,10 +44,12 @@
 ### 📨 Module Invitations
 - Tracking précis des invitations (comparaison de cache)
 - Rôles automatiques par nombre d'invitations
-- Messages de join/leave personnalisables (avec variables)
+- Messages de join/leave personnalisables
+- **Image de bienvenue style Koya** (avatar + nom + footer personnalisable)
 - Invitations d'événement (bonus) séparées
 - Leaderboard invitations et events
 - Historique complet des joins/leaves
+- **Safejoin** : ignore les arrivées/départs trop rapides (anti-raid)
 - Fakelimit (ignorer les comptes trop récents)
 - Reset au leave configurable (invites, events, XP)
 
@@ -57,7 +58,10 @@
 - Statistiques serveur / membre / salon
 - Top membres les plus actifs (messages, vocal, invitations)
 - Graphes d'évolution (Chart.js)
-- Rôles star (jour/semaine, voc/msg)
+- **Rôles Star multi-rôles et multi-membres** :
+  - Plusieurs rôles configurables par type (voc/msg) et période (jour/semaine)
+  - Nombre de membres récompensés configurable par règle
+  - Rôles autorisés / interdits
 - Starboard
 - Liste des membres inactifs
 - Embed de statistiques
@@ -81,6 +85,8 @@
 - Changement de préfixe
 - Mode text/slash/hybrid
 - Thème des embeds
+- **Permissions par serveur** (`;setperm`) : configure qui peut utiliser quelles commandes sur chaque serveur
+- **Alias de commandes personnalisés** (`;customcommand`) : renommer n'importe quelle commande (en préfixe ET en slash) pour chaque serveur
 
 ### 👤 Module Commandes publiques
 - `;help` avec menu interactif
@@ -113,7 +119,7 @@
 1. Va sur https://discord.com/developers/applications
 2. **New Application** → nomme-le **"Zebry-Tools"**
 3. Onglet **Bot** :
-   - **Reset Token** → copie le token (garde-le secret)
+   - **Reset Token** → copie le token
    - Active les **3 intents privilégiés** :
      - ✅ Presence Intent
      - ✅ Server Members Intent
@@ -121,14 +127,14 @@
 4. Onglet **OAuth2 → General** → copie le **Client ID**
 5. Onglet **OAuth2 → URL Generator** :
    - Scopes : `bot` + `applications.commands`
-   - Permissions : `Administrator` (ou au minimum les permissions listées [ici](#permissions-recommandées))
+   - Permissions : `Administrator` (ou minimum : View Channels, Manage Roles, Manage Channels, Send Messages, Embed Links, Attach Files, Read Message History, Manage Messages, Add Reactions, Use External Emojis, Use Application Commands, Connect, Speak)
    - Copie l'URL générée et invite le bot sur ton serveur
 
-#### 2. Cloner / copier le projet
+#### 2. Cloner le projet
 
 ```bash
-mkdir zebry-tools && cd zebry-tools
-# Copie tous les fichiers du projet dans ce dossier
+git clone https://github.com/bymael/zebry-tools.git
+cd zebry-tools
 ```
 
 #### 3. Configurer `.env`
@@ -138,8 +144,6 @@ cp .env.example .env
 nano .env
 ```
 
-Remplis :
-
 ```env
 DISCORD_TOKEN=ton_token_ici
 CLIENT_ID=ton_client_id
@@ -147,287 +151,263 @@ GUILD_ID=ton_serveur_de_test
 MAIN_PREFIX=;
 ```
 
-| Variable | Obligatoire | Description |
-|---|---|---|
-| `DISCORD_TOKEN` | ✅ | Token du bot (portail → Bot → Reset Token) |
-| `CLIENT_ID` | ✅ | Application ID (portail → OAuth2 → General) |
-| `GUILD_ID` | ⚠️ | Serveur de test (clic droit serveur → Copier l'ID, mode dev activé) |
-| `MAIN_PREFIX` | ❌ | Préfixe par défaut (défaut : `;`) |
-
 #### 4. Installer
 
 ```bash
 npm install
 ```
 
-Si `better-sqlite3` échoue à compiler :
-
-```bash
-# Linux (Debian/Ubuntu)
-sudo apt install build-essential python3
-npm rebuild better-sqlite3
-
-# Windows
-npm install --global windows-build-tools
-npm rebuild better-sqlite3
-
-# macOS
-xcode-select --install
-npm rebuild better-sqlite3
-```
-
 #### 5. Déployer les slash commands
 
 ```bash
-# Sur ton serveur de test (propagation immédiate)
+# Local (immédiat)
 npm run deploy
 
-# Pour la production (global, ~1h de propagation)
+# Global (production, ~1h)
 npm run deploy:global
 ```
 
 #### 6. Lancer
 
 ```bash
-# Production
 npm start
-
-# Développement (redémarre auto)
-npm run dev
 ```
 
 #### 7. Vérifier
 
-Dans la console :
-
 ```
 [INFO] 🦓 Zebry-Tools connecté en tant que Zebry-Tools#1234
-[INFO] 🌐 1 serveur(s) connecté(s)
 [INFO] ⏰ Démarrage des tâches cron...
 [SUCCESS] ✅ Zebry-Tools est prêt.
 ```
 
-Dans Discord :
-
-```
-;help
-```
-
-Le bot doit répondre.
+Tape `;help` dans Discord.
 
 ---
 
 ### Méthode 2 — Docker
 
-#### 1. Préparer
-
 ```bash
 cp .env.example .env
-nano .env  # remplis DISCORD_TOKEN, CLIENT_ID, GUILD_ID
-```
-
-#### 2. Lancer
-
-```bash
+nano .env
 docker compose up -d
-```
-
-#### 3. Déployer les slash commands
-
-```bash
 docker compose exec zebry-tools npm run deploy
-```
-
-#### 4. Vérifier
-
-```bash
-docker compose ps          # STATUS: Up (healthy)
-docker compose logs -f     # voir les logs en temps réel
-```
-
-#### 5. Arrêter
-
-```bash
-docker compose down
+docker compose logs -f
 ```
 
 ---
 
 ### Méthode 3 — Proxmox (multi-bots)
 
-Pour héberger **plusieurs bots Discord** sur un même serveur Proxmox, la solution recommandée est un **LXC dédié** avec Docker Compose.
-
-#### 1. Créer le LXC sur l'hôte Proxmox
-
 ```bash
-# Sur l'hôte Proxmox en root
+# Sur l'hôte Proxmox
 bash create-bot-host.sh
-```
 
-Le script crée automatiquement un LXC Debian 12 avec :
-- 4 cores / 4 Go RAM / 20 Go disque
-- Docker + Docker Compose
-- Portainer (interface web de gestion)
-- Watchtower (mises à jour auto)
-- Structure `/opt/bots/` prête à l'emploi
-
-#### 2. Se connecter au LXC
-
-```bash
+# Puis
 ssh root@<IP_DU_LXC>
-```
-
-#### 3. Copier tes bots
-
-```bash
 cd /opt/bots
+git clone https://github.com/bymael/zebry-tools.git zebry-tools
+nano zebry-tools/.env
 
-# Méthode 1 — depuis Git
-git clone <ton-repo> zebry-tools
-
-# Méthode 2 — depuis ton PC (SCP)
-# scp -r /chemin/local/zebry-tools root@<IP>:/opt/bots/
-```
-
-#### 4. Créer le `docker-compose.yml`
-
-Voir le fichier `docker-compose.yml` fourni à la racine du projet. Il orchestre tous tes bots.
-
-#### 5. Créer le `.env` de chaque bot
-
-```bash
-nano /opt/bots/zebry-tools/.env
-```
-
-#### 6. Déployer et lancer
-
-```bash
-# Déploie les slash commands
-cd /opt/bots/zebry-tools
+# Déploiement
+cd zebry-tools
 docker run --rm -v "$PWD":/app -w /app node:20 npm install
 docker run --rm -v "$PWD":/app -w /app node:20 npm run deploy
 
-# Lance tous les bots
+# Lancement
 cd /opt/bots
 ./manage.sh start
 ```
 
-#### 7. Gérer via Portainer
-
-Ouvre **http://<IP_DU_LXC>:9000** dans ton navigateur :
-
-- Crée ton compte admin au premier accès
-- Tu vois tous tes bots en temps réel (CPU, RAM, réseau)
-- Clique sur un bot pour voir ses logs, le redémarrer, ouvrir un terminal
-
-#### 8. Commandes utiles
-
-```bash
-cd /opt/bots
-
-./manage.sh status              # État + ressources de tous les bots
-./manage.sh logs zebry-tools    # Logs d'un bot en temps réel
-./manage.sh restart zebry-tools # Redémarre un bot
-./manage.sh rebuild zebry-tools # Reconstruit l'image + redémarre
-./manage.sh update              # git pull + rebuild + restart sur tous
-./manage.sh backup              # Sauvegarde tous les data.db
-./manage.sh add bot-2           # Crée la structure d'un nouveau bot
-```
+Gestion via Portainer : `http://<IP_DU_LXC>:9000`
 
 ---
 
 ## ⚙️ Configuration
 
-### Fichier `src/config.js`
+### Variables `.env`
 
-```js
-export const config = {
-  token: process.env.DISCORD_TOKEN,
-  clientId: process.env.CLIENT_ID,
-  guildId: process.env.GUILD_ID,
-  defaultPrefix: process.env.MAIN_PREFIX || ';',
-  botName: 'Zebry-Tools',
-  colors: {
-    primary: '#8B5CF6',   // violet
-    success: '#57F287',   // vert
-    error: '#ED4245',     // rouge
-    warning: '#FEE75C',   // jaune
-  },
-  xp: {
-    msgMin: 15,           // XP min par message
-    msgMax: 25,           // XP max par message
-    voicePerMinute: 5,    // XP par minute vocale
-    baseLevelXp: 100,     // XP de base
-    exponent: 1.5,        // Courbe d'XP
-  },
-};
-```
+| Variable | Obligatoire | Description |
+|---|---|---|
+| `DISCORD_TOKEN` | ✅ | Token du bot |
+| `CLIENT_ID` | ✅ | Application ID |
+| `GUILD_ID` | ⚠️ | Serveur de test |
+| `MAIN_PREFIX` | ❌ | Préfixe par défaut (défaut : `;`) |
+
+### `src/config.js`
+
+Tu peux modifier les couleurs, les valeurs d'XP, le nom du bot, etc.
 
 ### Permissions recommandées
 
 Si tu ne veux pas donner `Administrator`, coche au minimum :
-
-**General Server :**
 - View Channels, Manage Channels, Manage Roles, Manage Webhooks
-
-**Membership :**
 - Create Invite, Change Nickname, Manage Nicknames, Moderate Members
-
-**Text Channel :**
-- Send Messages, Send Messages in Threads, Embed Links, Attach Files,
-  Read Message History, Add Reactions, Use External Emojis,
-  Manage Messages, Use Application Commands
-
-**Voice :**
+- Send Messages, Send Messages in Threads, Embed Links, Attach Files
+- Read Message History, Add Reactions, Use External Emojis, Manage Messages
+- Use Application Commands
 - Connect, Speak, Move Members
 
-⚠️ **Important** : le rôle du bot doit être **au-dessus** de tous les rôles qu'il doit gérer dans la hiérarchie du serveur.
+⚠️ Le rôle du bot doit être **au-dessus** de tous les rôles qu'il gère.
 
 ---
 
-## 📁 Structure du projet
+## 📁 Structure
 
 ```
 zebry-tools/
-├── .env                    # Variables sensibles (non versionné)
+├── .env
 ├── .env.example
 ├── .gitignore
 ├── package.json
 ├── README.md
 ├── Dockerfile
 ├── docker-compose.yml
-├── data.db                 # SQLite (généré auto)
-├── backups/                # Sauvegardes auto (généré)
-├── logs/                   # Logs rotatifs (généré)
+├── data.db
+├── backups/
+├── logs/
 └── src/
-    ├── index.js            # Point d'entrée
-    ├── deploy-commands.js  # Déploiement des slash
+    ├── index.js
+    ├── deploy-commands.js
     ├── config.js
-    ├── logger.js           # Système de logs
+    ├── logger.js
     ├── database/
     │   ├── schema.sql
     │   └── db.js
     ├── handlers/
-    │   ├── commandHandler.js
+    │   ├── commandHandler.js         ← résolution des alias
     │   └── eventHandler.js
-    ├── events/             # 8 events Discord
-    ├── modules/            # 6 modules de commandes
-    ├── tasks/              # 8 tâches cron
+    ├── events/
+    │   ├── ready.js
+    │   ├── interactionCreate.js      ← résolution des alias
+    │   ├── messageCreate.js          ← résolution des alias
+    │   ├── voiceStateUpdate.js
+    │   ├── guildMemberAdd.js
+    │   ├── guildMemberRemove.js
+    │   ├── guildMemberUpdate.js
+    │   └── messageReactionAdd.js
+    ├── modules/
+    │   ├── levels/
+    │   │   └── commands/
+    │   │       ├── level.js
+    │   │       ├── leaderboard.js
+    │   │       ├── cooldown.js
+    │   │       ├── rate.js
+    │   │       ├── rolelevel.js
+    │   │       ├── lvlmessage.js
+    │   │       ├── xp.js
+    │   │       ├── synclevels.js        ← synchronisation
+    │   │       └── settingslevel.js
+    │   ├── invites/
+    │   │   └── commands/
+    │   │       ├── invite.js
+    │   │       ├── joinsetup.js
+    │   │       ├── leavesetup.js
+    │   │       ├── joinimage.js         ← image de bienvenue
+    │   │       ├── safejoin.js          ← anti-raid
+    │   │       ├── roleinvite.js
+    │   │       ├── roleevent.js
+    │   │       ├── manageinvite.js
+    │   │       ├── manageevent.js
+    │   │       ├── leavereset.js
+    │   │       ├── listinvite.js
+    │   │       ├── listjoin.js
+    │   │       ├── listvanity.js
+    │   │       ├── fakelimit.js
+    │   │       └── settingsinvite.js
+    │   ├── stats/
+    │   │   └── commands/
+    │   │       ├── compteur.js
+    │   │       ├── stats.js
+    │   │       ├── inactif.js
+    │   │       ├── listbday.js
+    │   │       ├── poll.js
+    │   │       ├── roleancient.js
+    │   │       ├── rolebadge.js
+    │   │       ├── roleboost.js
+    │   │       ├── rolevoc.js
+    │   │       ├── rolebday.js
+    │   │       ├── star.js              ← multi-rôles/membres
+    │   │       ├── starboard.js
+    │   │       ├── statembed.js
+    │   │       ├── graph.js
+    │   │       ├── settingsglobal.js
+    │   │       └── resetallstats.js
+    │   ├── server/
+    │   │   └── commands/
+    │   │       ├── ping.js
+    │   │       ├── prefix.js
+    │   │       ├── rep.js
+    │   │       ├── managerep.js
+    │   │       ├── badge.js
+    │   │       ├── picart.js
+    │   │       ├── profil.js
+    │   │       ├── profilset.js
+    │   │       ├── profilput.js
+    │   │       ├── profilbadge.js
+    │   │       ├── bday.js
+    │   │       ├── prevnames.js
+    │   │       ├── clearprevnames.js
+    │   │       ├── public.js
+    │   │       ├── resetserver.js
+    │   │       ├── settingsephemeral.js
+    │   │       └── settingsprofil.js
+    │   ├── botcontrol/
+    │   │   └── commands/
+    │   │       ├── setname.js
+    │   │       ├── setpic.js
+    │   │       ├── setbanner.js
+    │   │       ├── setprofil.js
+    │   │       ├── theme.js
+    │   │       ├── status.js
+    │   │       ├── activity.js
+    │   │       ├── removeactivity.js
+    │   │       ├── owner.js
+    │   │       ├── unowner.js
+    │   │       ├── clearowners.js
+    │   │       ├── wl.js
+    │   │       ├── server.js
+    │   │       ├── mode.js
+    │   │       ├── mainprefix.js
+    │   │       ├── mybots.js
+    │   │       ├── changelog.js
+    │   │       ├── helptype.js
+    │   │       ├── autoupdate.js
+    │   │       ├── updatebot.js
+    │   │       ├── setperm.js           ← permissions serveur
+    │   │       └── customcommand.js     ← alias de commandes
+    │   └── public/
+    │       └── commands/
+    │           ├── help.js
+    │           ├── zebry.js
+    │           └── replb.js
+    ├── tasks/
+    │   ├── index.js
+    │   ├── birthdays.js
+    │   ├── ancientRoles.js
+    │   ├── boostRoles.js
+    │   ├── badgeRoles.js
+    │   ├── starRoles.js                 ← multi-rôles/membres
+    │   ├── levelsSync.js                ← synchronisation auto
+    │   ├── counters.js
+    │   └── cleanup.js
     └── utils/
         ├── counters.js
         ├── embeds.js
         ├── permissions.js
         ├── time.js
-        └── flags.js
+        ├── flags.js
+        └── welcomeImage.js
 ```
 
 ---
 
 ## 🎮 Commandes
 
-Préfixe par défaut : `;` (configurable par serveur via `;prefix`).
+Préfixe par défaut : `;` (configurable par serveur).
 
-Chaque commande existe **en version préfixe ET slash**.
+> **💡 Nouveau : les alias de commandes**
+> Chaque serveur peut renommer n'importe quelle commande avec `;customcommand rename <commande> <nouveau_nom>`, ou créer des raccourcis avec `;customcommand add <alias> <commande>`. Les alias fonctionnent **en préfixe ET en slash**.
 
 ### 🎚️ Levels
 
@@ -435,12 +415,13 @@ Chaque commande existe **en version préfixe ET slash**.
 |---|---|
 | `;level [membre]` | Niveau d'un membre |
 | `;leaderboard level` | Classement des niveaux |
-| `;cooldown <temps>` | Cooldown XP entre messages |
+| `;cooldown <temps>` | Cooldown XP |
 | `;rate level/message/voc/mute` | Rates XP |
 | `;rolelevel add/del/cumul/list` | Rôles de niveau |
 | `;lvlmessage on/off/set` | Messages de niveau |
-| `;xp add/remove/reset/resetall` | Gestion manuelle XP |
-| `;settingslevel` | Paramètres du module |
+| `;xp add/remove/reset/resetall` | Gestion XP |
+| `;synclevels` | Synchronise les rôles de niveau |
+| `;settingslevel` | Paramètres |
 
 ### 📨 Invitations
 
@@ -450,6 +431,8 @@ Chaque commande existe **en version préfixe ET slash**.
 | `;leaderboard invite/event` | Classements |
 | `;joinsetup channel/message/embed` | Config join |
 | `;leavesetup channel/message/embed` | Config leave |
+| `;joinimage footer/background/on/off` | Image de bienvenue style Koya |
+| `;safejoin <secondes>` | Anti-raid |
 | `;roleinvite add/del/cumul/list` | Rôles d'invitation |
 | `;roleevent add/del/list` | Rôles d'event |
 | `;manageinvite add/del/reset/resetall` | Gestion manuelle |
@@ -473,11 +456,11 @@ Chaque commande existe **en version préfixe ET slash**.
 | `;roleboost add/del/cumul/list` | Rôles de boost |
 | `;rolebday <role>` | Rôle d'anniversaire |
 | `;rolevoc` | Rôles vocaux |
-| `;star on/off/roles/allow/deny` | Rôles star |
+| `;star on/off/roles/allow/deny` | Rôles Star multi-rôles/membres |
 | `;starboard channel/threshold/off` | Starboard |
 | `;statembed` | Embed de stats |
-| `;graph` | Graphe d'activité |
-| `;settingsglobal` | Paramètres globaux |
+| `;graph` | Graphe |
+| `;settingsglobal` | Paramètres |
 | `;resetallstats` | Reset stats |
 
 ### 🛠️ Gestion serveur
@@ -485,7 +468,7 @@ Chaque commande existe **en version préfixe ET slash**.
 | Commande | Description |
 |---|---|
 | `;ping` | Latence |
-| `;prefix <prefix>` | Préfixe du serveur |
+| `;prefix <prefix>` | Préfixe |
 | `;rep <membre>` | +1 réputation |
 | `;managerep add/del` | Gestion réputation |
 | `;badge <emoji>` | Liste avec badge |
@@ -507,8 +490,8 @@ Chaque commande existe **en version préfixe ET slash**.
 | Commande | Description |
 |---|---|
 | `;setname <nom>` | Nom du bot |
-| `;setpic <url>` | Avatar du bot |
-| `;setbanner <url>` | Bannière du bot |
+| `;setpic <url>` | Avatar |
+| `;setbanner <url>` | Bannière |
 | `;setprofil` | Nom + pdp + bannière |
 | `;theme <couleur>` | Couleur des embeds |
 | `;status <online/idle/dnd/invisible>` | Statut |
@@ -526,6 +509,8 @@ Chaque commande existe **en version préfixe ET slash**.
 | `;helptype <type>` | Type de menu help |
 | `;autoupdate <on/off>` | Auto-update |
 | `;updatebot` | Redémarre le bot |
+| `;setperm add/del/list` | Permissions par serveur |
+| `;customcommand add/rename/del/list` | **Alias de commandes** |
 
 ### 👤 Public
 
@@ -537,223 +522,94 @@ Chaque commande existe **en version préfixe ET slash**.
 
 ---
 
+### 🔧 Exemples d'alias
+
+```bash
+# Créer un alias raccourci
+;customcommand add b ;level
+
+# Renommer complètement une commande
+;customcommand rename help aide
+
+# Voir tous les alias
+;customcommand list
+
+# Supprimer un alias
+;customcommand del b
+```
+
+Après `;customcommand rename help aide`, la commande `;aide` fonctionne exactement comme `;help`, et `/aide` fonctionne aussi (si enregistrée en slash). La commande originale `;help` reste toujours disponible.
+
+---
+
 ## ⏰ Tâches automatiques (cron)
 
 | Tâche | Fréquence | Rôle |
 |---|---|---|
-| Anniversaires | Tous les jours à 00:05 | Donne le rôle bday aux membres dont c'est l'anniversaire |
-| Rôles ancienneté | Toutes les heures | Donne les rôles selon la date d'arrivée |
-| Rôles boost | Toutes les 30 min | Donne les rôles selon la durée de boost |
-| Rôles badge | Toutes les 6h | Donne les rôles selon les flags Discord |
-| Rôles star (jour) | Tous les jours à 00:10 | Récompense le membre le plus actif du jour |
-| Rôles star (semaine) | Lundi à 00:15 | Récompense le membre le plus actif de la semaine |
+| Anniversaires | 00:05 quotidien | Donne le rôle bday |
+| Rôles ancienneté | Toutes les heures | Rôles selon l'ancienneté |
+| Rôles boost | Toutes les 30 min | Rôles selon le boost |
+| Rôles badge | Toutes les 6h | Rôles selon les flags Discord |
+| Rôles Star (jour) | 00:10 quotidien | Récompense les N membres les plus actifs du jour |
+| Rôles Star (semaine) | Lundi 00:15 | Récompense les N membres les plus actifs de la semaine |
 | Compteurs | Toutes les 10 min | Met à jour les salons compteurs |
-| Nettoyage + backup | Tous les jours à 03:00 | Nettoie la DB + backup `data.db` |
+| Sync niveaux | 04:00 quotidien | Synchronise les rôles de niveau |
+| Nettoyage + backup | 03:00 quotidien | Nettoie la DB + backup `data.db` |
 
 ---
 
 ## 📝 Logs
 
-Le bot utilise un **système de logs rotatif** (5 Mo max, 7 fichiers conservés).
-
-### Emplacements
+Système rotatif (5 Mo max, 7 fichiers conservés).
 
 ```
 logs/
-├── combined.log       # Tous les logs (info, warn, error, cmd, debug)
-├── error.log          # Erreurs uniquement
-└── *.log.YYYY-MM-DD   # Rotations historiques
+├── combined.log
+├── error.log
+└── *.log.YYYY-MM-DD
 ```
 
-### Niveaux de log
-
-| Niveau | Usage | Visible en prod |
-|---|---|---|
-| `info` | Infos générales | ✅ |
-| `success` | Opérations réussies | ✅ |
-| `warn` | Avertissements | ✅ |
-| `error` | Erreurs | ✅ |
-| `debug` | Détails techniques | ❌ (dev uniquement) |
-| `command` | Audit des commandes | ✅ |
-
-### Voir les logs
-
 ```bash
-# En local
 tail -f logs/combined.log
-
-# Avec Docker
 docker compose logs -f zebry-tools
-
-# Avec Portainer
-# → Clique sur le bot → onglet "Logs"
 ```
 
 ---
 
 ## 💾 Sauvegardes
 
-### Manuel
-
-```bash
-# Sauvegarde simple
-cp data.db data.db.backup
-
-# Avec SQLite (safe même bot en marche)
-sqlite3 data.db ".backup data.db.backup"
-```
-
-### Automatique
-
-La tâche `cleanup.js` fait un **backup quotidien à 3h** dans `./backups/`, avec **30 jours de rétention**.
-
-```
-backups/
-├── data-2024-01-15.db
-├── data-2024-01-14.db
-└── ...
-```
-
-### Restaurer
-
-```bash
-# Arrêter le bot
-docker compose down   # ou pm2 stop zebry-tools
-
-# Restaurer
-cp backups/data-2024-01-15.db data.db
-
-# Relancer
-docker compose up -d  # ou pm2 start zebry-tools
-```
-
-### Backup du LXC entier (Proxmox)
-
-Sur l'hôte Proxmox :
-
-1. Sélectionne le LXC `discord-bots`
-2. Onglet **Backup** → **Schedule**
-3. Configure : `daily 04:00`, Mode `Snapshot`, Compression `ZSTD`
-
----
-
-## 🔄 Mise à jour
-
-### Locale
-
-```bash
-git pull
-npm install
-npm run deploy:global    # si de nouvelles slash commands
-npm start
-```
-
-### Docker
-
-```bash
-git pull
-docker compose up -d --build
-```
-
-### Proxmox (multi-bots)
-
-```bash
-cd /opt/bots
-./manage.sh update
-```
-
-Ou pour un bot spécifique :
-
-```bash
-./manage.sh update zebry-tools
-```
+**Manuelle :** `cp data.db data.db.backup`
+**Automatique :** backup quotidien à 3h dans `./backups/`, rétention 30 jours
+**Restaurer :** `cp backups/data-2024-01-15.db data.db`
+**Proxmox :** backup quotidien du LXC via l'interface Proxmox
 
 ---
 
 ## 🐛 Dépannage
 
-### Le bot ne démarre pas
-
-```bash
-# Vérifier les logs
-cat logs/error.log
-tail -50 logs/combined.log
-```
-
 ### `TokenInvalid`
-
-→ Le token dans `.env` est faux. Recopie-le depuis le portail Discord (Bot → Reset Token → Copy).
+→ Recopie le token depuis le portail Discord.
 
 ### `Used disallowed intents`
-
-→ Active les 3 intents sur le portail (Presence, Members, MessageContent).
+→ Active Presence, Members, MessageContent sur le portail.
 
 ### `Missing Permissions`
-
-→ Le rôle du bot doit être **au-dessus** des rôles qu'il gère. Glisse-le tout en haut dans Paramètres du serveur → Rôles.
+→ Le rôle du bot doit être **au-dessus** des rôles gérés.
 
 ### `SQLITE_BUSY`
-
-→ Deux processus utilisent la DB. Tue-les :
-
-```bash
-pkill node
-# ou
-docker compose restart zebry-tools
-```
-
-### `SQLITE_CANTOPEN`
-
-→ Problème de droits d'écriture. Vérifie :
-
-```bash
-chmod 755 .
-ls -la data.db
-```
+→ `pkill node` ou `docker compose restart zebry-tools`.
 
 ### `better-sqlite3` ne compile pas
-
 ```bash
-# Linux
 sudo apt install build-essential python3
-npm rebuild better-sqlite3
-
-# Windows
-npm install --global windows-build-tools
 npm rebuild better-sqlite3
 ```
 
 ### Les slash commands n'apparaissent pas
+→ `npm run deploy` (local) ou attends 1h (global).
 
-→ Attends 1h (propagation globale) ou utilise `npm run deploy` (local, immédiat).
-
-### `data.db` ne se crée pas
-
-→ Vérifie les droits puis relance :
-
-```bash
-chmod 755 .
-npm start
-```
-
-### `VM 200 already exists` (Proxmox)
-
-→ L'ID 200 est déjà pris. Change `CTID=200` en `CTID=201` dans `create-bot-host.sh`, ou supprime la VM existante :
-
-```bash
-qm list | grep 200
-qm destroy 200 --force
-```
-
-### `Portainer inaccessible` (Proxmox)
-
-→ Vérifie que le port 9000 est bien exposé et que le firewall Proxmox l'autorise :
-
-```bash
-# Dans le LXC
-docker ps | grep portainer
-curl -I http://localhost:9000
-```
+### Alias non reconnu
+→ Vérifie que l'alias existe : `;customcommand list`. Il est propre à chaque serveur.
 
 ---
 
@@ -761,41 +617,19 @@ curl -I http://localhost:9000
 
 | Composant | Rôle |
 |---|---|
-| **discord.js v14** | Librairie Discord officielle |
-| **better-sqlite3** | Base de données (sync, rapide) |
+| **discord.js v14** | Librairie Discord |
+| **better-sqlite3** | Base de données |
 | **node-cron** | Tâches planifiées |
-| **chartjs-node-canvas** | Génération de graphes |
-| **dotenv** | Gestion des variables d'environnement |
-| **Docker** | Conteneurisation |
-| **Portainer** | Interface web Docker |
-| **Watchtower** | Mises à jour automatiques |
+| **chartjs-node-canvas** | Graphes |
+| **canvas** | Génération d'images |
+| **dotenv** | Variables d'environnement |
+| **Docker / Portainer / Watchtower** | Production |
 
 ---
 
 ## 📜 Licence
 
-MIT — Utilisation libre, modification et distribution autorisées.
-
-Voir [LICENSE](LICENSE) pour plus de détails.
-
----
-
-## 🙏 Crédits
-
-- [discord.js](https://discord.js.org) — Librairie Discord
-- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) — Base de données
-- [node-cron](https://github.com/node-cron/node-cron) — Tâches planifiées
-- [chartjs-node-canvas](https://github.com/SeanSobey/ChartjsNodeCanvas) — Graphes
-- [Portainer](https://www.portainer.io) — Interface Docker
-- [Watchtower](https://containrrr.dev/watchtower/) — Mises à jour auto
-
----
-
-## 📞 Support
-
-- **Serveur Discord** : [rejoindre](https://discord.gg/ton-invite)
-- **Issues** : [GitHub Issues](https://github.com/ton-repo/issues)
-- **Documentation** : ce README
+MIT — Voir [LICENSE](LICENSE).
 
 ---
 
