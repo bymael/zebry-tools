@@ -8,16 +8,18 @@ export default {
   data: new SlashCommandBuilder()
     .setName('status')
     .setDescription('Change le statut du bot')
-    .addStringOption(o => o.setName('etat').setDescription('online/idle/dnd/invisible').setRequired(true)
+    .addStringOption(o => o.setName('etat').setDescription('Statut').setRequired(true)
       .addChoices(
-        { name: 'online', value: 'online' },
-        { name: 'idle', value: 'idle' },
-        { name: 'dnd', value: 'dnd' },
-        { name: 'invisible', value: 'invisible' },
+        { name: 'En ligne', value: 'online' },
+        { name: 'Inactif', value: 'idle' },
+        { name: 'Ne pas déranger', value: 'dnd' },
+        { name: 'Invisible', value: 'invisible' }
       )),
+
   async execute(ctx, args = [], client) {
     const isSlash = ctx.isChatInputCommand?.();
     if (!isOwner(ctx.user?.id || ctx.author.id)) return;
+    
     const etat = isSlash ? ctx.options.getString('etat') : args[0];
     client.user.setStatus(etat);
     const e = successEmbed(`Statut : ${etat}.`);
