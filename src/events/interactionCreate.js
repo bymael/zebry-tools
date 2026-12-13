@@ -1,6 +1,7 @@
 import { logger } from '../logger.js';
 import db, { getGuild } from '../database/db.js';
 import { resolveCommand } from '../handlers/commandHandler.js';
+import { buildHelpEmbed, buildHelpButtons } from '../modules/public/commands/help.js'; // ← Import ajouté
 
 export default {
   name: 'interactionCreate',
@@ -8,7 +9,6 @@ export default {
   async execute(interaction, client) {
     // ─── Slash commands ───
     if (interaction.isChatInputCommand()) {
-      // Résolution : nom direct OU alias configuré
       let cmd = client.commands.get(interaction.commandName);
       let resolvedName = interaction.commandName;
 
@@ -26,25 +26,17 @@ export default {
         return;
       }
 
-      // Vérifie la whitelist
       const wlCount = db.prepare('SELECT COUNT(*) as c FROM whitelist').get().c;
       if (wlCount > 0) {
         const isWl = db.prepare('SELECT 1 FROM whitelist WHERE guild_id = ?').get(interaction.guildId);
         if (!isWl) {
-          return interaction.reply({
-            content: '❌ Ce serveur n\'est pas autorisé à utiliser Zebry-Tools.',
-            ephemeral: true,
-          });
+          return interaction.reply({ content: '❌ Ce serveur n\'est pas autorisé à utiliser Zebry-Tools.', ephemeral: true });
         }
       }
 
-      // Vérifie le mode du serveur
       const settings = getGuild(interaction.guildId);
       if (settings.mode === 'text') {
-        return interaction.reply({
-          content: `❌ Les slash commands sont désactivées. Utilise \`${settings.prefix}${resolvedName}\`.`,
-          ephemeral: true,
-        });
+        return interaction.reply({ content: `❌ Les slash commands sont désactivées. Utilise \`${settings.prefix}${resolvedName}\`.`, ephemeral: true });
       }
 
       logger.command({
@@ -61,12 +53,7 @@ export default {
         await cmd.execute(interaction, [], client);
         logger.debug(`  ⏱️ ${resolvedName} exécutée en ${Date.now() - startTime}ms`);
       } catch (err) {
-        logger.commandError({
-          command: resolvedName,
-          user: interaction.user.tag,
-          guild: interaction.guild?.name ?? 'DM',
-          err,
-        });
+        logger.commandError({ command: resolvedName, user: interaction.user.tag, guild: interaction.guild?.name ?? 'DM', err });
         const reply = { content: '❌ Une erreur est survenue.', ephemeral: true };
         try {
           if (interaction.replied || interaction.deferred) await interaction.followUp(reply);
@@ -76,10 +63,22 @@ export default {
       return;
     }
 
-    // ─── Boutons ───
+    // ─── Boutons (Menu Help) ───
     if (interaction.isButton()) {
       logger.debug(`Bouton : ${interaction.customId} par ${interaction.user.tag}`);
+      
       try {
+        // Gestion des boutons de l'aide (help_prev_module ou help_next_module)
+        if (interaction.customId.startsWith('help_')) {
+          const [, action, moduleId] = interaction.customId.split('_');
+          
+          // Mise à jour de l'embed et des boutons
+          const embed = buildHelpEmbed(moduleId, client);
+          const row = buildHelpButtons(moduleId);
+          
+          return interaction.update({ embeds: [embed], components: [row] });
+        }
+
         if (interaction.customId === 'help_close') {
           return interaction.update({ components: [] });
         }
@@ -89,21 +88,15 @@ export default {
       return;
     }
 
-    // ─── Menus ───
+    // ─── Menus (Select menu) ───
     if (interaction.isStringSelectMenu()) {
       logger.debug(`Menu : ${interaction.customId} par ${interaction.user.tag}`);
       try {
         if (interaction.customId === 'help_module') {
-          const module = interaction.values[0];
-          const { EmbedBuilder } = await import('discord.js');
-          const { config } = await import('../config.js');
-          const cmds = [...client.commands.values()].filter(c => c.module === module);
-          const embed = new EmbedBuilder()
-            .setColor(config.colors.primary)
-            .setTitle(`🦓 Zebry-Tools — ${module}`)
-            .setDescription(cmds.map(c => `\`${c.name}\` — ${c.description || ''}`).join('\n') || 'Aucune.')
-            .setFooter({ text: `${cmds.length} commande(s)` });
-          return interaction.update({ embeds: [embed] });
+          const moduleId = interaction.values[0];
+          const embed = buildHelpEmbed(moduleId, client);
+          const row = buildHelpButtons(moduleId);
+          return interaction.update({ embeds: [embed], components: [row] });
         }
       } catch (err) {
         logger.error(`Erreur menu ${interaction.customId}`, err);
